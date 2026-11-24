@@ -1,3 +1,8 @@
+mod interpreters;
+mod instructions;
+mod store;
+mod data;
+
 fn main() {
-    println!("Hello, world!");
+    todo!()
 }

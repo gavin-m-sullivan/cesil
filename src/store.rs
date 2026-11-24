@@ -13,57 +13,32 @@ impl Store {
 }
 
 impl Store {
-    pub fn upsert(&mut self, label: &str, value: i32) -> Result<(), String> {
-        self.entries.insert(label.into(), value);
-
-        Ok(())
+    pub fn load(&self, label: &str) -> Option<&i32> {
+        self.entries.get(label)
     }
-    pub fn fetch(&self, label: &str) -> Result<i32, String> {
-        if let Some(value) = self.entries.get(label.into()) {
-            return Ok(*value)
-        }
-
-        Err("No such store exists.".into())
+    pub fn store(&mut self, label: &str, value: i32) {
+        self.entries.insert(label.into(), value);
     }
 }
 
 #[cfg(test)]
 mod tests {
-   use super::Store;
+    use super::*;
 
     #[test]
-    fn upsert_adds_new_store_successfully() {
+    fn store_and_load_succeeds() {
         let mut store = Store::new();
 
-        let result = store.upsert("LABEL", 10);
-        assert!(result.is_ok());
+        store.store("LABEL", 10);
 
-        let stored = store.fetch("LABEL");
-        assert!(stored.is_ok());
-        assert_eq!(10, stored.unwrap())
+        assert_eq!(Some(&10), store.load("LABEL"));
     }
     #[test]
-    fn upsert_updates_store_successfully() {
+    fn store_and_load_fails() {
         let mut store = Store::new();
 
-        _ = store.upsert("LABEL", 10);
+        store.store("LABEL", 10);
 
-        let result = store.upsert("LABEL", 20);
-
-        let stored = store.fetch("LABEL");
-        assert!(stored.is_ok());
-        assert_eq!(20, stored.unwrap())
-    }
-    #[test]
-    fn fetch_fails_if_no_store_with_label() {
-        let mut store = Store::new();
-
-        let empty = store.fetch("LABEL");
-        assert!(empty.is_err());
-
-        _ = store.upsert("LABEL", 10);
-
-        let unknown = store.fetch("UNKNOWN");
-        assert!(empty.is_err());
+        assert_eq!(None, store.load("BAD"));
     }
 }

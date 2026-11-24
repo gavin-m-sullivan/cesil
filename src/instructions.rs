@@ -18,14 +18,24 @@ pub enum Instruction {
     Line,
     Print(Operand),
     Jump(Operand),
-    Jizero(Operand),
-    Jineg(Operand),
+    JumpIfZero(Operand),
+    JumpIfNegative(Operand),
     Halt,
 }
 
+#[derive(Clone)]
 pub struct Line {
     label: Option<String>,
     instruction: Instruction,
+}
+
+impl Line {
+    pub fn new(label: Option<String>, instruction: Instruction) -> Self {
+        Self {
+            label,
+            instruction
+        }
+    }
 }
 
 impl Line {
