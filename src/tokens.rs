@@ -1,0 +1,22 @@
+#[derive(Debug)]
+pub enum Instructions {
+    In,
+    Out,
+    Line,
+    Halt,
+    LoadConstant(i32),
+    LoadLabel(String),
+    AddConstant(i32),
+    SubtractConstant(i32),
+    MultiplyConstant(i32),
+    DivideConstant(i32),
+    Store(String),
+    AddLabel(String),
+    SubtractLabel(String),
+    MultiplyLabel(String),
+    DivideLabel(String),
+    Jump(String),
+    JumpIfNegative(String),
+    JumpIfZero(String),
+    Print(String),
+}
