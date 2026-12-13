@@ -3,13 +3,11 @@ use std::fs::File;
 use std::io::{self, BufRead, BufReader, Lines};
 use std::path::Path;
 
-use cesil::interpreter::{Interpreter, CesilInterpreterError};
+use cesil::interpreter::{CesilInterpreterError, Interpreter};
 use cesil::lexemes::*;
 
 fn main() {
-
     if let Some(file_name) = env::args().nth(1) {
-
         if let Ok(lines) = read_lines(file_name) {
             let mut interpreter = Interpreter::new();
             let mut is_data = false;
@@ -20,7 +18,7 @@ fn main() {
                     match error {
                         CesilInterpreterError::BadData => eprintln!("Malformed data."),
                         CesilInterpreterError::BadInstruction => eprintln!("Unknow instruction."),
-                        _ => ()
+                        _ => (),
                     }
 
                     return;
@@ -31,7 +29,7 @@ fn main() {
                 Ok(()) => println!("Program completed."),
                 Err(CesilInterpreterError::NoSuchLabel) => eprintln!("Label not defined."),
                 Err(CesilInterpreterError::NoSuchStore) => eprintln!("Store not defined."),
-                _ => ()
+                _ => (),
             }
         }
     } else {
@@ -39,7 +37,11 @@ fn main() {
     }
 }
 
-fn build_lines_and_data(lines: Lines<BufReader<File>>, interpreter: &mut Interpreter, is_data: &mut bool) -> Result<(), CesilInterpreterError> {
+fn build_lines_and_data(
+    lines: Lines<BufReader<File>>,
+    interpreter: &mut Interpreter,
+    is_data: &mut bool,
+) -> Result<(), CesilInterpreterError> {
     for line in lines.map_while(Result::ok).into_iter() {
         if !is_comment(&line) && !is_name(&line) && !is_data_end(&line) {
             if is_data_start(&line) {
@@ -50,7 +52,7 @@ fn build_lines_and_data(lines: Lines<BufReader<File>>, interpreter: &mut Interpr
                         return Err(error);
                     }
                 } else {
-                    return Err(CesilInterpreterError::BadData)
+                    return Err(CesilInterpreterError::BadData);
                 }
             } else {
                 if let Ok(instruction) = parse_line(&line) {
@@ -58,7 +60,7 @@ fn build_lines_and_data(lines: Lines<BufReader<File>>, interpreter: &mut Interpr
                         return Err(error);
                     }
                 } else {
-                    return Err(CesilInterpreterError::BadInstruction)
+                    return Err(CesilInterpreterError::BadInstruction);
                 }
             }
         }
@@ -68,7 +70,9 @@ fn build_lines_and_data(lines: Lines<BufReader<File>>, interpreter: &mut Interpr
 }
 
 fn read_lines<P>(filename: P) -> io::Result<Lines<BufReader<File>>>
-where P: AsRef<Path>, {
+where
+    P: AsRef<Path>,
+{
     let file = File::open(filename)?;
-    Ok(io::BufReader::new(file).lines())
+    Ok(BufReader::new(file).lines())
 }
