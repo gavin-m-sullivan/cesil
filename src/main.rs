@@ -1,9 +1,9 @@
 use std::env;
 use std::fs::File;
-use std::io::{self, BufRead};
+use std::io::{self, BufRead, BufReader, Lines};
 use std::path::Path;
 
-use cesil::interpreter::Interpreter;
+use cesil::interpreter::{Interpreter, CesilInterpreterError};
 use cesil::lexemes::*;
 
 fn main() {
@@ -14,30 +14,60 @@ fn main() {
             let mut interpreter = Interpreter::new();
             let mut is_data = false;
 
-            lines.map_while(Result::ok).for_each(|l| {
-                if !is_comment(&l) && !is_name(&l) {
-                    if is_data_start(&l) {
-                        is_data = true;
-                    } else if is_data {
-                        if let Ok(data) = parse_data(&l) {
-                            _ =interpreter.add_data(&data);
-                        }
-                    } else {
-                        if let Ok(instruction) = parse_line(&l) {
-                            _ = interpreter.add_line(instruction)
-                        }
+            match build_lines_and_data(lines, &mut interpreter, &mut is_data) {
+                Ok(()) => (),
+                Err(error) => {
+                    match error {
+                        CesilInterpreterError::BadData => eprintln!("Malformed data."),
+                        CesilInterpreterError::BadInstruction => eprintln!("Unknow instruction."),
+                        _ => ()
                     }
-                }
-            });
 
-            _ =interpreter.execute();
+                    return;
+                }
+            }
+
+            match interpreter.execute() {
+                Ok(()) => println!("Program completed."),
+                Err(CesilInterpreterError::NoSuchLabel) => eprintln!("Label not defined."),
+                Err(CesilInterpreterError::NoSuchStore) => eprintln!("Store not defined."),
+                _ => ()
+            }
         }
     } else {
         eprintln!("Missing file.")
     }
 }
 
-fn read_lines<P>(filename: P) -> io::Result<io::Lines<io::BufReader<File>>>
+fn build_lines_and_data(lines: Lines<BufReader<File>>, interpreter: &mut Interpreter, is_data: &mut bool) -> Result<(), CesilInterpreterError> {
+    for line in lines.map_while(Result::ok).into_iter() {
+        if !is_comment(&line) && !is_name(&line) && !is_data_end(&line) {
+            if is_data_start(&line) {
+                *is_data = true;
+            } else if *is_data {
+                if let Ok(data) = parse_data(&line) {
+                    if let Err(error) = interpreter.add_data(&data) {
+                        return Err(error);
+                    }
+                } else {
+                    return Err(CesilInterpreterError::BadData)
+                }
+            } else {
+                if let Ok(instruction) = parse_line(&line) {
+                    if let Err(error) = interpreter.add_line(instruction) {
+                        return Err(error);
+                    }
+                } else {
+                    return Err(CesilInterpreterError::BadInstruction)
+                }
+            }
+        }
+    }
+
+    Ok(())
+}
+
+fn read_lines<P>(filename: P) -> io::Result<Lines<BufReader<File>>>
 where P: AsRef<Path>, {
     let file = File::open(filename)?;
     Ok(io::BufReader::new(file).lines())
