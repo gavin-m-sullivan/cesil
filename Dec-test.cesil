@@ -1,0 +1,11 @@
+** PORTCHESTER SCHOOL
+*C GAVIN SULLIVAN
+DECTEST
+	LOAD +10
+	PRINT 		"Accumulator is "
+	OUT
+	LINE
+	PRINT 		"Accumulator after INC is "
+	DEC
+	OUT
+ 	HALT
