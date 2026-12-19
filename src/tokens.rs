@@ -2,6 +2,8 @@
 pub enum Instructions {
     In,
     Out,
+    Inc,
+    Dec,
     Line,
     Halt,
     LoadConstant(i32),

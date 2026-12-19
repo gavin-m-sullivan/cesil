@@ -18,15 +18,16 @@ fn main() {
                     match error {
                         CesilInterpreterError::BadData => eprintln!("Malformed data."),
                         CesilInterpreterError::BadInstruction => eprintln!("Unknow instruction."),
-                        _ => (),
+                        _ => eprintln!("Error occurred"),
                     }
 
                     return;
                 }
             }
-
+            eprintln!("About to execute");
             match interpreter.execute() {
                 Ok(()) => println!("Program completed."),
+                Err(CesilInterpreterError::NoInstructions) => eprintln!("No instructions."),
                 Err(CesilInterpreterError::NoSuchLabel) => eprintln!("Label not defined."),
                 Err(CesilInterpreterError::NoSuchStore) => eprintln!("Store not defined."),
                 _ => (),

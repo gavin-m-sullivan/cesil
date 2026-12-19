@@ -1,11 +1,14 @@
 ** PORTCHESTER SCHOOL
 *C GAVIN SULLIVAN
-INCTEST
-	LOAD +10
-	PRINT 		"Accumulator is "
-	OUT
-	LINE
-	PRINT 		"Accumulator after INC is "
-	INC
-	OUT
- 	HALT
+INC_TEST
+     PRINT   "Start"
+     LINE
+     LOAD   +10
+     PRINT   "Accumulator "
+     OUT
+     LINE
+     INC
+     PRINT   "Accumulator "
+     OUT
+     LINE
+     HALT
